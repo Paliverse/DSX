@@ -1,45 +1,147 @@
 # DSX Mod System
 
-**DSX v3.1+** supports the Legacy v2 Mod System while a new Mod System is being developed for v3. The upcoming Mod System will include advanced features like APIs and more.
+DSX has two separate public mod transports. They share the same narrow Engine command processor, but they have different framing and security properties.
 
-## Quick Access
+| Transport | Endpoint | Enable setting | Status |
+| --- | --- | --- | --- |
+| Authenticated named pipe v1 | `\\.\pipe\DSX.Mod.v1` | `use_mod_pipe` | Use with a DSX build that implements this endpoint |
+| Legacy protocol 2 UDP | Configured loopback/address and port | `use_incoming_udp` | Transitional compatibility |
 
-- [Lightbar LED](#lightbar-led)
-- [Player LED](#player-led)
-- [Mic LED](#mic-led)
-- [Trigger Threshold](#trigger-threshold)
-- [Adaptive Triggers](#adaptive-triggers)
- - [Reset To User Settings](#reset-to-user-settings)
-    - DSX v3.1+ Adaptive Trigger Modes
-      - [OFF](#off)
-      - [FEEDBACK](#feedback)
-      - [WEAPON](#weapon)
-      - [VIBRATION](#vibration)
-      - [SLOPE_FEEDBACK](#slope_feedback)
-      - [MULTIPLE_POSITION_FEEDBACK](#multiple_position_feedback)
-      - [MULTIPLE_POSITION_VIBRATION](#multiple_position_vibration)
- - DSX v2 Adaptive Trigger Modes (Legacy)
-      - [Normal](#normal)
-      - [GameCube](#gamecube)
-      - [VerySoft](#verysoft)
-      - [Soft](#soft)
-      - [Hard](#hard)
-      - [VeryHard](#veryhard)
-      - [Hardest](#hardest)
-      - [Rigid](#rigid)
-      - [VibrateTrigger](#vibratetrigger)
-      - [Choppy](#choppy)
-      - [Medium](#medium)
-      - [VibrateTriggerPulse](#vibratetriggerpulse)
-      - [CustomTriggerValue](#customtriggervalue)
-      - [Resistance](#resistance)
-      - [Bow](#bow)
-      - [Galloping](#galloping)
-      - [SemiAutomaticGun](#semiautomaticgun)
-      - [AutomaticGun](#automaticgun)
-      - [Machine](#machine)
-      - [VIBRATE_TRIGGER_10Hz](#vibrate_trigger_10hz)
+The settings are independent and default to disabled. A user may enable only `use_mod_pipe`; Legacy UDP does not need to be enabled for the named pipe to work. Enabling both keeps older mods working during migration. The UDP address, UDP port, and `DSX_UDP_PortNumber.txt` belong only to the Legacy transport.
 
+> [!IMPORTANT]
+> This repository documents and implements the client contract. It does not claim that every currently released DSX build contains `DSX.Mod.v1`. Use a supporting, signed DSX build.
+
+## Authenticated named pipe v1
+
+The [.NET Framework 4.8 SDK/example](./DSX_Mod_Pipe_Example) uses `NamedPipeClientStream` and Newtonsoft.Json 13.0.1. It keeps one authenticated connection open for repeated request/response exchanges and serializes concurrent sends so that only one request is in flight on that connection.
+
+### Enable and run
+
+1. Install the .NET Framework 4.8 Developer Pack and a current .NET SDK or Visual Studio Build Tools.
+2. In a supporting DSX build, enable the Mod System named-pipe setting (`use_mod_pipe`). Legacy Incoming UDP may remain off.
+3. From the repository root, restore and build:
+
+```powershell
+dotnet restore ".\Mod System (DSX v3)\DSX_Mod_Pipe_Example\DSX_Mod_Pipe_Example.csproj"
+dotnet build ".\Mod System (DSX v3)\DSX_Mod_Pipe_Example\DSX_Mod_Pipe_Example.csproj" -c Release --no-restore
+```
+
+4. With signed DSX running, execute the example:
+
+```powershell
+dotnet run --project ".\Mod System (DSX v3)\DSX_Mod_Pipe_Example\DSX_Mod_Pipe_Example.csproj" -c Release --no-build
+```
+
+The example connects, authenticates the Engine, requests status, prints the response, and exits. It sends no trigger, lightbar, player-LED, microphone-LED, or reset command by default.
+
+The small runnable protocol check covers fragmented reads, invalid frame lengths, the custom-trigger vector, and the rule that a spoof server receives zero frame bytes:
+
+```powershell
+dotnet run --project ".\Mod System (DSX v3)\DSX_Mod_Pipe_Example\DSX_Mod_Pipe_Example.csproj" -c Release --no-build -- --self-check
+```
+
+### Client use
+
+Copy the deliberately public SDK sources from `DSX_Mod_Pipe_Example` into a net48 project, or reference that project while developing. Do not reference the Legacy example project or its `Program.cs`.
+
+```cs
+using (var client = new DsxModClient())
+{
+    await client.ConnectAsync();
+    ServerResponse status = await client.GetDsxStatusAsync();
+    Console.WriteLine(status.Status);
+}
+```
+
+`Connect` and `ConnectAsync` authenticate the pipe server before any length or JSON byte is written. `Dispose` cancels pending I/O and releases the pipe, retained Engine process handle, and retained file handles. `SendInstructionsAsync` accepts a batch of public `Instruction` objects. Convenience helpers cover:
+
+- `GetDsxStatusAsync`
+- `SetAdaptiveTriggerAsync`
+- `SetCustomAdaptiveTriggerAsync`
+- `SetRgbAsync`
+- `SetPlayerLedAsync`
+- `SetMicLedAsync`
+- `ResetToUserSettingsAsync`
+
+`ModInstructions` exposes the same command builders for a multi-instruction batch. The v1 custom-trigger builder deliberately reserves `Parameters[3]` for `CustomTriggerValueMode`; custom values begin at `Parameters[4]`. The Legacy helper below is preserved unchanged.
+
+### Server authentication and scope
+
+The official SDK verifies the actual pipe server process, not a pathname or a server-supplied claim. It connects with `TokenImpersonationLevel.Identification`, so an unverified server does not receive client impersonation privileges. Before sending a frame the SDK:
+
+- obtains the server PID from the connected pipe and retains a query/synchronize process handle and creation time;
+- opens the reported image using read/execute access with read-only sharing;
+- asks the kernel to prove that the same retained file handle is the process's mapped image;
+- passes that retained handle to offline `WinVerifyTrust` validation;
+- requires the DSX publisher certificate thumbprint `0691743431BBA4BA653CFC51DB5AD257134B7FE3`;
+- requires product name `DSX`, the Engine Host or Engine Tray original filename and primary managed assembly identity, and the signed Host/Tray critical-module layout; and
+- rechecks the pipe PID, process creation time, and live process before each request, and cancels an in-flight exchange if that retained process exits.
+
+There is no Debug, environment-variable, configuration, or unsigned-release bypass. A fake pipe server can deny service by occupying the name, but the official SDK gives it zero protocol bytes. The SDK fails closed if any process, mapped-image, signature, product, assembly, layout, or retained-file check fails.
+
+This is one-way server authentication: an original, unmodified mod can determine that it connected to genuine DSX. It does not prove the identity of a mod author and cannot protect a mod whose process or SDK has been patched or injected.
+
+When `use_mod_pipe` is enabled, any process running as the same Windows user at the same elevation can intentionally invoke only the public mod commands below. The pipe does not grant private HTTP, App, Console, desktop-owner, profile, filesystem, or Engine lifecycle authority.
+
+### v1 framing and limits
+
+Every request and response is:
+
+1. a four-byte unsigned little-endian payload length;
+2. exactly that many UTF-8 JSON bytes.
+
+Payload length must be 1 through 65,507 bytes. Reads are exact and may span any number of pipe reads. Zero-length, oversized, truncated, invalid UTF-8/JSON, excess-depth, excess-count, or cancelled frames invalidate that connection. The Engine applies no part of a malformed or truncated whole frame.
+
+Request JSON keeps the public shape:
+
+```json
+{
+  "Instructions": [
+    {
+      "Type": 0,
+      "Parameters": []
+    }
+  ]
+}
+```
+
+Property names and string instruction names are case-insensitive. `Type` may be its numeric enum value or name. A request is limited to 128 instructions, each instruction to 64 parameters, and JSON depth to 16. Malformed instruction elements are skipped without rejecting otherwise valid elements. `Parameters[0]` is the controller index for controller commands; a negative index selects controller 0. Numeric values retain the Engine's current integer-to-byte conversion behavior.
+
+The response contains `Status`, `TimeReceived`, `isControllerConnected`, `BatteryLevel`, and `Devices`. Each device contains its index, stable device identity, device and connection type, battery level, and adaptive-trigger, lightbar, player-LED, Legacy player-LED, and microphone-LED capability flags.
+
+### Current command behavior
+
+`DSX.Mod.v1` is intentionally limited to the existing mod instruction enum:
+
+| Value | Type | Current behavior |
+| ---: | --- | --- |
+| 0 | `GetDSXStatus` | Returns status/device information; no output effect |
+| 1 | `TriggerUpdate` | Updates the selected left/right adaptive trigger |
+| 2 | `RGBUpdate` | Sets lightbar red, green, blue, and brightness |
+| 3 | `PlayerLED` | Sets the five Legacy player-LED Boolean slots |
+| 4 | `TriggerThreshold` | Parsed compatibility no-op in the current Engine |
+| 5 | `MicLED` | `On` (0), `Pulse` (1), or `Off` (2) |
+| 6 | `PlayerLEDNewRevision` | `One` through `Five`, or `AllOff` |
+| 7 | `ResetToUserSettings` | Releases the mod override and reapplies user settings |
+
+The current Engine maps trigger modes `Resistance` (13) and `FEEDBACK` (21) to feedback, `SemiAutomaticGun` (16) and `WEAPON` (22) to weapon, `VibrateTrigger` (8), `AutomaticGun` (17), `VIBRATE_TRIGGER_10Hz` (19), and `VIBRATION` (23) to vibration, and `SLOPE_FEEDBACK` (24) to slope. Other trigger mode values currently produce the off effect. The custom-trigger helper emits the correct versioned vector, but `CustomTriggerValue` (12) is currently in that off-effect group. This guide does not redefine the existing Bow or AutomaticGun examples.
+
+Controller capability filtering, entitlement checks, override expiry, revocation, and reset behavior are shared with Legacy UDP in the Engine; the pipe is not a second controller backend.
+
+### Migrating from Legacy UDP
+
+1. Preserve the `Packet` / `Instruction` / `ServerResponse` / `Device` JSON meaning.
+2. Replace `UdpClient`, port-file discovery, ASCII encoding, and datagrams with `DsxModClient`.
+3. Call `Connect` or `ConnectAsync` once and reuse the connection.
+4. Await one response for each `SendInstructionsAsync` request.
+5. Ask users to enable `use_mod_pipe`. They may disable `use_incoming_udp` after all their mods migrate.
+
+Do not send HTTP, private Engine handshakes, roles, or lifecycle paths to `DSX.Mod.v1`; they are not part of this protocol.
+
+## Legacy protocol 2 UDP
+
+The remainder of this page describes the preserved Legacy v2 UDP packet helpers and examples. Legacy UDP is unauthenticated. It works only when `use_incoming_udp` is explicitly enabled and retains its configured address/port and compatibility port file.
 
 ### Usage:
 ___________________

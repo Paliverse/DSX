@@ -16,8 +16,11 @@
 >## Translate DSX
 >DSX Translations is now ready on localazy which you can access here: <https://localazy.com/p/dsxsteam>
 
-> [!NOTE]
->## Mod System DSX v3.1+
->DSX v3.1+ has gained support for the Mod System including legacy v2 mods.
-> You can learn more [HERE](https://github.com/Paliverse/DSX/tree/main/Mod%20System%20(DSX%20v3)#dsx-mod-system).
+## Mod System
+The public Mod System documentation now covers both the transitional Legacy v2 UDP protocol and the authenticated `DSX.Mod.v1` named-pipe protocol for supporting DSX builds.
+
+- [Protocol guide and migration](https://github.com/Paliverse/DSX/tree/main/Mod%20System%20(DSX%20v3)#dsx-mod-system)
+- [Authenticated .NET Framework 4.8 SDK/example](https://github.com/Paliverse/DSX/tree/main/Mod%20System%20(DSX%20v3)/DSX_Mod_Pipe_Example)
+
+The authenticated example performs a status query only by default; it does not automatically change controller output.
 
