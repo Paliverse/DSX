@@ -103,7 +103,7 @@ namespace DSX.ModSdk
 
     internal static class EngineServerAuthenticator
     {
-        private const uint ProcessQueryLimitedInformation = 0x00001000;
+        private const uint ProcessQueryInformation = 0x00000400;
         private const uint Synchronize = 0x00100000;
         private const uint GenericReadExecute = 0xA0000000;
         private const uint FileShareRead = 0x00000001;
@@ -131,7 +131,7 @@ namespace DSX.ModSdk
             {
                 uint processId = GetServerProcessId(pipe);
                 process = OpenProcess(
-                    ProcessQueryLimitedInformation | Synchronize,
+                    ProcessQueryInformation | Synchronize,
                     false,
                     processId);
                 if (process == null || process.IsInvalid)
