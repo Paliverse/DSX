@@ -8,6 +8,13 @@ namespace DSX.ModSdk
     {
         [JsonProperty("Instructions")]
         public Instruction[] Instructions { get; set; } = Array.Empty<Instruction>();
+
+        // Optional identity. Haptics audio routing (form 2) needs AppId.
+        [JsonProperty("ModId", NullValueHandling = NullValueHandling.Ignore)]
+        public string ModId { get; set; }
+
+        [JsonProperty("AppId", NullValueHandling = NullValueHandling.Ignore)]
+        public uint? AppId { get; set; }
     }
 
     public sealed class Instruction
@@ -29,6 +36,21 @@ namespace DSX.ModSdk
 
         public int BatteryLevel { get; set; }
         public List<Device> Devices { get; set; } = new List<Device>();
+
+        // Pipe replies always carry Diagnostics; empty when the whole packet was applied.
+        public List<Diagnostic> Diagnostics { get; set; } = new List<Diagnostic>();
+    }
+
+    public sealed class Diagnostic
+    {
+        // Index into the request's Instructions array; null for a whole-packet problem.
+        public int? Instruction { get; set; }
+
+        // InvalidPacket, InvalidInstruction, InvalidParameter, NoController, NotActivated, Unsupported, RateLimited,
+        // DisabledByUser (the user turned that output off in DSX, Settings > Networking > Mod system), InvalidIdentity.
+        // Newer DSX builds may add codes: treat unknown codes as "not applied".
+        public string Code { get; set; }
+        public string Message { get; set; }
     }
 
     public sealed class Device
@@ -46,6 +68,9 @@ namespace DSX.ModSdk
         public bool IsSupportPlayerLED { get; set; }
         public bool IsSupportLegacyPlayerLED { get; set; }
         public bool IsSupportMicLED { get; set; }
+        public bool IsSupportRumble { get; set; }
+        public bool IsSupportHaptics { get; set; }
+        public bool IsSupportSpeaker { get; set; }
     }
 
     public enum InstructionType
@@ -57,7 +82,46 @@ namespace DSX.ModSdk
         TriggerThreshold = 4,
         MicLED = 5,
         PlayerLEDNewRevision = 6,
-        ResetToUserSettings = 7
+        ResetToUserSettings = 7,
+        ToMode = 8,
+        Rumble = 9,
+        Haptics = 10,
+        Audio = 11
+    }
+
+    public enum HapticsWaveform
+    {
+        Sine = 0,
+        Square = 1,
+        Triangle = 2,
+        Sawtooth = 3,
+        WhiteNoise = 4,
+        PinkNoise = 5
+    }
+
+    public enum HapticsBand
+    {
+        FullRange = 0, // the user's equalizer
+        Low = 1,       // bass only
+        High = 2       // bass cut
+    }
+
+    public enum AudioAction
+    {
+        Play = 0,
+        Stop = 1,
+        Volume = 2
+    }
+
+    // ToMode inputs. Modes per input: sticks 0 passthrough, 1 mouse, 2 scroll, 3 keyboard, 4 flick stick,
+    // 5 controller buttons, 6 disabled; motion 0 passthrough, 1 mouse, 2 left stick, 3 right stick, 4 both sticks,
+    // 5 keyboard, 6 controller buttons, 7 disabled; touchpad 0 passthrough, 1 mouse, 2 touchpad plus, 3 disabled.
+    public enum ModInput
+    {
+        LeftStick = 0,
+        RightStick = 1,
+        Motion = 2,
+        Touchpad = 3
     }
 
     public enum Trigger

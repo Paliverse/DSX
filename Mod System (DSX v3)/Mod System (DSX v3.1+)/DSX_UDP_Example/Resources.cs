@@ -51,6 +51,17 @@ namespace DSX_UDP_Example
     public class Packet
     {
         public Instruction[] instructions;
+
+        // Asks DSX to explain anything it did not apply (ServerResponse.Diagnostics). Older DSX versions ignore it.
+        public bool Diagnostics = true;
+
+        // Optional identity. Haptics audio routing needs AppId (the game's Steam app id).
+        // ModId: up to 64 characters of A-Z, a-z, 0-9, '.', '_' and '-'. Leave null to send none.
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string ModId;
+
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public uint? AppId;
     }
 
     public class ServerResponse
@@ -60,6 +71,14 @@ namespace DSX_UDP_Example
         public bool isControllerConnected;
         public int BatteryLevel;
         public List<Device> Devices;
+        public List<Diagnostic> Diagnostics;
+    }
+
+    public class Diagnostic
+    {
+        public int? Instruction; // index in your instructions array; null for a whole-packet problem
+        public string Code;      // InvalidPacket, InvalidInstruction, InvalidParameter, NoController, NotActivated, Unsupported, RateLimited, DisabledByUser, InvalidIdentity, ...
+        public string Message;
     }
 
     public class Device
@@ -72,7 +91,11 @@ namespace DSX_UDP_Example
         public bool IsSupportAT;
         public bool IsSupportLightBar;
         public bool IsSupportPlayerLED;
+        public bool IsSupportLegacyPlayerLED;
         public bool IsSupportMicLED;
+        public bool IsSupportRumble;
+        public bool IsSupportHaptics;
+        public bool IsSupportSpeaker;
     }
 
     public enum TriggerMode
@@ -159,7 +182,28 @@ namespace DSX_UDP_Example
         TriggerThreshold,
         MicLED,
         PlayerLEDNewRevision,
-        ResetToUserSettings
+        ResetToUserSettings,
+        ToMode,
+        Rumble,
+        Haptics,
+        Audio
+    }
+
+    public enum HapticsWaveform
+    {
+        Sine,
+        Square,
+        Triangle,
+        Sawtooth,
+        WhiteNoise,
+        PinkNoise
+    }
+
+    public enum HapticsBand
+    {
+        FullRange, // the user's equalizer
+        Low,       // bass only
+        High       // bass cut
     }
 
     public enum ConnectionType
@@ -171,6 +215,7 @@ namespace DSX_UDP_Example
 
     public enum DeviceType
     {
+        OTHER = -1,
         DUALSENSE,
         DUALSENSE_EDGE,
         DUALSHOCK_V1,
@@ -178,7 +223,13 @@ namespace DSX_UDP_Example
         DUALSHOCK_DONGLE,
         PS_VR2_LeftController,
         PS_VR2_RightController,
-        ACCESS_CONTROLLER
+        ACCESS_CONTROLLER,
+        RAZER_WOLVERINE_V2_PRO,
+        RAZER_WOLVERINE_V2_PRO_DONGLE,
+        RAZER_RAIJU_V3_PRO,
+        RAZER_RAIJU_V3_PRO_DONGLE,
+        XBOX_360,
+        XBOX_ONE_S
     }
 
     

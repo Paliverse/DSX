@@ -41,6 +41,37 @@ namespace DSX.ModSdk
             _pipeName = pipeName;
         }
 
+        private string _modId;
+
+        // Sent with every packet. Up to 64 characters of A-Z, a-z, 0-9, '.', '_' and '-'; null sends none.
+        public string ModId
+        {
+            get => _modId;
+            set
+            {
+                if (value != null && !IsValidModId(value))
+                    throw new ArgumentException(
+                        "ModId must be 1-64 characters of A-Z, a-z, 0-9, '.', '_' or '-'.", nameof(value));
+                _modId = value;
+            }
+        }
+
+        // The game's Steam app id, sent with every packet. Haptics audio routing needs it; null sends none.
+        public uint? AppId { get; set; }
+
+        internal static bool IsValidModId(string value)
+        {
+            if (value.Length < 1 || value.Length > 64)
+                return false;
+            foreach (char character in value)
+            {
+                if (!(character >= 'A' && character <= 'Z' || character >= 'a' && character <= 'z' ||
+                      character >= '0' && character <= '9' || character == '.' || character == '_' || character == '-'))
+                    return false;
+            }
+            return true;
+        }
+
         public bool IsConnected
         {
             get
@@ -104,7 +135,7 @@ namespace DSX.ModSdk
             Instruction[] instructionArray = instructions.ToArray();
             ValidateInstructions(instructionArray);
             byte[] payload = StrictUtf8.GetBytes(JsonConvert.SerializeObject(
-                new Packet { Instructions = instructionArray },
+                new Packet { Instructions = instructionArray, ModId = _modId, AppId = AppId },
                 Formatting.None,
                 JsonSettings));
             PipeFraming.ValidateLength(payload.Length);
@@ -193,10 +224,82 @@ namespace DSX.ModSdk
             CancellationToken cancellationToken = default(CancellationToken)) =>
             SendInstructionsAsync(new[] { ModInstructions.MicLed(controllerIndex, mode) }, cancellationToken);
 
+        public Task<ServerResponse> SetTriggerThresholdAsync(
+            int controllerIndex,
+            Trigger trigger,
+            int threshold,
+            CancellationToken cancellationToken = default(CancellationToken)) =>
+            SendInstructionsAsync(new[] { ModInstructions.TriggerThreshold(controllerIndex, trigger, threshold) }, cancellationToken);
+
+        public Task<ServerResponse> SetInputModeAsync(
+            int controllerIndex,
+            ModInput input,
+            int mode,
+            CancellationToken cancellationToken = default(CancellationToken)) =>
+            SendInstructionsAsync(new[] { ModInstructions.ToMode(controllerIndex, input, mode) }, cancellationToken);
+
+        public Task<ServerResponse> RumbleAsync(
+            int controllerIndex,
+            int largeMotor,
+            int smallMotor,
+            int durationMilliseconds = 1000,
+            CancellationToken cancellationToken = default(CancellationToken)) =>
+            SendInstructionsAsync(
+                new[] { ModInstructions.Rumble(controllerIndex, largeMotor, smallMotor, durationMilliseconds) },
+                cancellationToken);
+
         public Task<ServerResponse> ResetToUserSettingsAsync(
             int controllerIndex,
             CancellationToken cancellationToken = default(CancellationToken)) =>
             SendInstructionsAsync(new[] { ModInstructions.ResetToUserSettings(controllerIndex) }, cancellationToken);
+
+        // Haptics and Audio run while the user leaves their switches on in DSX (Settings > Networking > Mod system);
+        // otherwise the reply lists DisabledByUser.
+        public Task<ServerResponse> PlayHapticPresetAsync(
+            int controllerIndex,
+            HapticsWaveform waveform,
+            int frequencyHz,
+            int intensity,
+            int durationMilliseconds = 200,
+            CancellationToken cancellationToken = default(CancellationToken)) =>
+            SendInstructionsAsync(
+                new[] { ModInstructions.HapticPreset(controllerIndex, waveform, frequencyHz, intensity, durationMilliseconds) },
+                cancellationToken);
+
+        public Task<ServerResponse> RouteGameAudioToHapticsAsync(
+            int controllerIndex,
+            int gainPercent,
+            HapticsBand band,
+            CancellationToken cancellationToken = default(CancellationToken)) =>
+            SendInstructionsAsync(
+                new[] { ModInstructions.HapticAudioRouting(controllerIndex, gainPercent, band) },
+                cancellationToken);
+
+        public Task<ServerResponse> StopHapticsAsync(
+            int controllerIndex,
+            CancellationToken cancellationToken = default(CancellationToken)) =>
+            SendInstructionsAsync(new[] { ModInstructions.StopHaptics(controllerIndex) }, cancellationToken);
+
+        public Task<ServerResponse> PlaySoundAsync(
+            int controllerIndex,
+            int sampleRate,
+            int volume,
+            short[] samples,
+            CancellationToken cancellationToken = default(CancellationToken)) =>
+            SendInstructionsAsync(
+                new[] { ModInstructions.PlaySound(controllerIndex, sampleRate, volume, samples) },
+                cancellationToken);
+
+        public Task<ServerResponse> StopSoundAsync(
+            int controllerIndex,
+            CancellationToken cancellationToken = default(CancellationToken)) =>
+            SendInstructionsAsync(new[] { ModInstructions.StopSound(controllerIndex) }, cancellationToken);
+
+        public Task<ServerResponse> SetSoundVolumeAsync(
+            int controllerIndex,
+            int volume,
+            CancellationToken cancellationToken = default(CancellationToken)) =>
+            SendInstructionsAsync(new[] { ModInstructions.SetSoundVolume(controllerIndex, volume) }, cancellationToken);
 
         public void Dispose()
         {
@@ -321,6 +424,62 @@ namespace DSX.ModSdk
 
         public static Instruction ResetToUserSettings(int controllerIndex) =>
             Create(InstructionType.ResetToUserSettings, controllerIndex);
+
+        // Trigger.Invalid (0) resets both thresholds; the threshold is not needed for it.
+        public static Instruction TriggerThreshold(int controllerIndex, Trigger trigger, int threshold) =>
+            Create(InstructionType.TriggerThreshold, controllerIndex, trigger, threshold);
+
+        public static Instruction ToMode(int controllerIndex, ModInput input, int mode) =>
+            Create(InstructionType.ToMode, controllerIndex, input, mode);
+
+        // Motors 0-255, duration 1-5000 ms; (i, 0, 0) stops. DSX rejects motor changes closer than 20 ms (RateLimited).
+        public static Instruction Rumble(int controllerIndex, int largeMotor, int smallMotor, int durationMilliseconds = 1000) =>
+            Create(InstructionType.Rumble, controllerIndex, largeMotor, smallMotor, durationMilliseconds);
+
+        public const int MaximumSoundSamples = 16384;
+
+        // Waveform on the haptic actuators. Frequency 20-500 Hz (noise ignores it), intensity 0-255 (255 = the user's
+        // own haptics strength; 0 stops the preset), duration 1-5000 ms.
+        public static Instruction HapticPreset(
+            int controllerIndex,
+            HapticsWaveform waveform,
+            int frequencyHz,
+            int intensity,
+            int durationMilliseconds = 200) =>
+            Create(InstructionType.Haptics, controllerIndex, 1, waveform, frequencyHz, intensity, durationMilliseconds);
+
+        // Drives the haptics from the game's own audio (the process DSX knows for AppId). Gain 1-100 % of the user's
+        // haptics strength. DSX accepts one routing change per second per controller.
+        public static Instruction HapticAudioRouting(int controllerIndex, int gainPercent, HapticsBand band) =>
+            Create(InstructionType.Haptics, controllerIndex, 2, gainPercent, band);
+
+        // Ends this controller's mod haptics (preset and routing). Always allowed.
+        public static Instruction StopHaptics(int controllerIndex) =>
+            Create(InstructionType.Haptics, controllerIndex, 0);
+
+        // Plays mono signed 16-bit samples on the controller speaker: sample rate 8000-48000 Hz, volume 0-100, at
+        // most 16,384 samples (about 1 s at 16 kHz). A new sound replaces the one playing; sounds do not loop.
+        public static Instruction PlaySound(int controllerIndex, int sampleRate, int volume, short[] samples)
+        {
+            if (samples == null)
+                throw new ArgumentNullException(nameof(samples));
+            if (samples.Length < 1 || samples.Length > MaximumSoundSamples)
+                throw new ArgumentException("A sound must contain 1 to 16,384 samples.", nameof(samples));
+            var bytes = new byte[samples.Length * 2];
+            for (int index = 0; index < samples.Length; index++)
+            {
+                bytes[index * 2] = (byte)samples[index];
+                bytes[index * 2 + 1] = (byte)(samples[index] >> 8);
+            }
+            return Create(InstructionType.Audio, controllerIndex, AudioAction.Play, sampleRate, volume, Convert.ToBase64String(bytes));
+        }
+
+        public static Instruction StopSound(int controllerIndex) =>
+            Create(InstructionType.Audio, controllerIndex, AudioAction.Stop);
+
+        // Volume 0-100 of the sound that is playing now.
+        public static Instruction SetSoundVolume(int controllerIndex, int volume) =>
+            Create(InstructionType.Audio, controllerIndex, AudioAction.Volume, volume);
 
         private static Instruction Create(InstructionType type, params object[] parameters) => new Instruction
         {

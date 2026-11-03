@@ -22,5 +22,8 @@ The public Mod System documentation now covers both the transitional Legacy v2 U
 - [Protocol guide and migration](https://github.com/Paliverse/DSX/tree/main/Mod%20System%20(DSX%20v3)#dsx-mod-system)
 - [Authenticated .NET Framework 4.8 SDK/example](https://github.com/Paliverse/DSX/tree/main/Mod%20System%20(DSX%20v3)/DSX_Mod_Pipe_Example)
 
-The authenticated example performs a status query only by default; it does not automatically change controller output.
+The authenticated example performs a status query only by default; it does not automatically change controller output. With `--haptics-audio-demo <Steam app id>` it plays a haptic preset, routes the game's audio to the haptics, and plays a short sound on the controller speaker. Mod haptics and audio (DSX 3 Beta 3 and later) follow the user's switches in DSX under Settings > Networking > Mod system, which are on by default.
+
+## License
+The Mod System folder ([`Mod System (DSX v3)`](https://github.com/Paliverse/DSX/tree/main/Mod%20System%20(DSX%20v3))) is under Apache-2.0: the SDK, the examples and the protocol docs. Credit "DSX by Paliverse" (details in that folder's README, NOTICE and TRADEMARKS.md). The rest of this repository is not licensed. The DSX name and logo are not licensed.
 

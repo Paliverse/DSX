@@ -22,6 +22,11 @@ namespace DSX_UDP_Example
         static void Main(string[] args)
         {
             Connect();
+            if (args.Length == 2 && args[0] == "--haptics-audio-demo" && uint.TryParse(args[1], out uint appId) && appId != 0)
+            {
+                HapticsAudioDemo(appId);
+                return;
+            }
             GetConnectedDevicesFromDSX();
 
             while (true)
@@ -226,7 +231,14 @@ namespace DSX_UDP_Example
                         Console.WriteLine($"IsSupportLightBar       - {device.IsSupportLightBar}");
                         Console.WriteLine($"IsSupportPlayerLED      - {device.IsSupportPlayerLED}");
                         Console.WriteLine($"IsSupportMicLED         - {device.IsSupportMicLED}");
+                        Console.WriteLine($"IsSupportRumble         - {device.IsSupportRumble}");
                         Console.WriteLine("-------------------------------\n");
+                    }
+
+                    // Anything DSX did not apply as written (empty when the whole packet was accepted).
+                    foreach (Diagnostic diagnostic in ServerResponseJson.Diagnostics ?? new List<Diagnostic>())
+                    {
+                        Console.WriteLine($"Diagnostic [{diagnostic.Instruction}] {diagnostic.Code}: {diagnostic.Message}");
                     }
 
                     // Print a closing visual separator for better readability.
@@ -543,6 +555,102 @@ namespace DSX_UDP_Example
                 parameters = new object[] {  }
             };
 
+            return packet;
+        }
+
+        /// <summary>
+        /// Adds a rumble instruction: large and small motor 0-255, duration 1-5000 ms. (controllerIndex, 0, 0) stops.
+        /// DSX rejects motor changes closer than 20 ms apart for one controller (RateLimited).
+        /// </summary>
+        static Packet AddRumbleToPacket(Packet packet, int controllerIndex, int largeMotor, int smallMotor, int durationMilliseconds = 1000) =>
+            AddInstruction(packet, InstructionType.Rumble, controllerIndex, largeMotor, smallMotor, durationMilliseconds);
+
+        /// <summary>
+        /// Adds a ToMode instruction. Input: 0 left stick, 1 right stick, 2 motion, 3 touchpad.
+        /// Modes: sticks 0 passthrough, 1 mouse, 2 scroll, 3 keyboard, 4 flick stick, 5 controller buttons, 6 disabled;
+        /// motion 0 passthrough, 1 mouse, 2 left stick, 3 right stick, 4 both sticks, 5 keyboard, 6 controller buttons, 7 disabled;
+        /// touchpad 0 passthrough, 1 mouse, 2 touchpad plus, 3 disabled.
+        /// </summary>
+        static Packet AddToModeToPacket(Packet packet, int controllerIndex, int input, int mode) =>
+            AddInstruction(packet, InstructionType.ToMode, controllerIndex, input, mode);
+
+        /// <summary>
+        /// Adds a haptic preset: a short waveform on the haptic actuators. Frequency 20-500 Hz (noise ignores it),
+        /// intensity 0-255 (255 = the user's own haptics strength, never more; 0 stops the preset), duration 1-5000 ms.
+        /// Needs "Let mods play haptics and rumble" on in DSX (Settings > Networking > Mod system).
+        /// </summary>
+        static Packet AddHapticPresetToPacket(Packet packet, int controllerIndex, HapticsWaveform waveform, int frequencyHz, int intensity, int durationMilliseconds = 200) =>
+            AddInstruction(packet, InstructionType.Haptics, controllerIndex, 1, waveform, frequencyHz, intensity, durationMilliseconds);
+
+        /// <summary>
+        /// Drives the haptics from the game's own audio (the process DSX knows for packet.AppId). Gain 1-100 % of the
+        /// user's haptics strength. DSX accepts one routing change per second per controller.
+        /// </summary>
+        static Packet AddHapticAudioRoutingToPacket(Packet packet, int controllerIndex, int gainPercent, HapticsBand band) =>
+            AddInstruction(packet, InstructionType.Haptics, controllerIndex, 2, gainPercent, band);
+
+        /// <summary>Ends this controller's mod haptics (preset and audio routing). Always allowed.</summary>
+        static Packet AddStopHapticsToPacket(Packet packet, int controllerIndex) =>
+            AddInstruction(packet, InstructionType.Haptics, controllerIndex, 0);
+
+        /// <summary>
+        /// Plays mono signed 16-bit samples on the controller speaker: sample rate 8000-48000 Hz, volume 0-100,
+        /// at most 16,384 samples (about 1 s at 16 kHz). A new sound replaces the one playing; sounds do not loop.
+        /// Needs "Let mods play sound on the controller" on in DSX (Settings > Networking > Mod system).
+        /// </summary>
+        static Packet AddPlaySoundToPacket(Packet packet, int controllerIndex, int sampleRate, int volume, short[] samples)
+        {
+            if (samples.Length < 1 || samples.Length > 16384)
+                throw new ArgumentException("A sound must contain 1 to 16,384 samples.", nameof(samples));
+            var bytes = new byte[samples.Length * 2];
+            Buffer.BlockCopy(samples, 0, bytes, 0, bytes.Length); // little-endian on Windows
+            return AddInstruction(packet, InstructionType.Audio, controllerIndex, 0, sampleRate, volume, Convert.ToBase64String(bytes));
+        }
+
+        static Packet AddStopSoundToPacket(Packet packet, int controllerIndex) =>
+            AddInstruction(packet, InstructionType.Audio, controllerIndex, 1);
+
+        /// <summary>Changes the volume (0-100) of the sound that is playing now.</summary>
+        static Packet AddSoundVolumeToPacket(Packet packet, int controllerIndex, int volume) =>
+            AddInstruction(packet, InstructionType.Audio, controllerIndex, 2, volume);
+
+        /// <summary>
+        /// Plays a haptic preset, routes the game's audio to the haptics for three seconds, then plays a short beep on
+        /// the controller speaker, on the controller selected in DSX (-1). A step whose switch is off in DSX
+        /// reports DisabledByUser.
+        /// </summary>
+        static void HapticsAudioDemo(uint appId)
+        {
+            const int selected = -1;
+            client.Client.ReceiveTimeout = 2000;
+            Packet ModPacket() => new Packet { ModId = "dsx-sdk-sample", AppId = appId };
+
+            SendDataToDSX(AddHapticPresetToPacket(ModPacket(), selected, HapticsWaveform.Sine, 160, 26, 300));
+            GetDataFromDSX();
+            System.Threading.Thread.Sleep(500);
+
+            SendDataToDSX(AddHapticAudioRoutingToPacket(ModPacket(), selected, 10, HapticsBand.Low));
+            GetDataFromDSX();
+            System.Threading.Thread.Sleep(3000);
+            SendDataToDSX(AddStopHapticsToPacket(ModPacket(), selected));
+            GetDataFromDSX();
+
+            // 0.3 s, 880 Hz at half scale with 10 ms fades.
+            var beep = new short[16000 * 3 / 10];
+            for (int i = 0; i < beep.Length; i++)
+            {
+                double envelope = Math.Min(1.0, Math.Min(i, beep.Length - 1 - i) / 160.0);
+                beep[i] = (short)(Math.Sin(2 * Math.PI * 880 * i / 16000) * envelope * short.MaxValue / 2);
+            }
+            SendDataToDSX(AddPlaySoundToPacket(ModPacket(), selected, 16000, 10, beep));
+            GetDataFromDSX();
+        }
+
+        static Packet AddInstruction(Packet packet, InstructionType type, params object[] parameters)
+        {
+            int instCount = packet.instructions?.Length ?? 0;
+            Array.Resize(ref packet.instructions, instCount + 1);
+            packet.instructions[instCount] = new Instruction { type = type, parameters = parameters };
             return packet;
         }
 

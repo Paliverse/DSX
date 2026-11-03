@@ -63,6 +63,11 @@ using (var client = new DsxModClient())
 - `SetPlayerLedAsync`
 - `SetMicLedAsync`
 - `ResetToUserSettingsAsync`
+- `SetTriggerThresholdAsync`
+- `SetInputModeAsync` (`ToMode`)
+- `RumbleAsync`
+- `PlayHapticPresetAsync`, `RouteGameAudioToHapticsAsync` (needs `AppId`), `StopHapticsAsync`
+- `PlaySoundAsync`, `StopSoundAsync`, `SetSoundVolumeAsync`
 
 `ModInstructions` exposes the same command builders for a multi-instruction batch. The v1 custom-trigger builder deliberately reserves `Parameters[3]` for `CustomTriggerValueMode`; custom values begin at `Parameters[4]`. The Legacy helper below is preserved unchanged.
 
@@ -91,7 +96,7 @@ Every request and response is:
 1. a four-byte unsigned little-endian payload length;
 2. exactly that many UTF-8 JSON bytes.
 
-Payload length must be 1 through 65,507 bytes. Reads are exact and may span any number of pipe reads. Zero-length, oversized, truncated, invalid UTF-8/JSON, excess-depth, excess-count, or cancelled frames invalidate that connection. The Engine applies no part of a malformed or truncated whole frame.
+Payload length must be 1 through 65,507 bytes. Reads are exact and may span any number of pipe reads. A zero-length, oversized, or truncated frame closes the connection. A complete frame whose JSON is invalid, too deep, or over a limit gets a normal reply with an `InvalidPacket` diagnostic, and the connection stays open. The Engine applies no part of a malformed packet.
 
 Request JSON keeps the public shape:
 
@@ -106,28 +111,100 @@ Request JSON keeps the public shape:
 }
 ```
 
-Property names and string instruction names are case-insensitive. `Type` may be its numeric enum value or name. A request is limited to 128 instructions, each instruction to 64 parameters, and JSON depth to 16. Malformed instruction elements are skipped without rejecting otherwise valid elements. `Parameters[0]` is the controller index for controller commands; a negative index selects controller 0. Numeric values retain the Engine's current integer-to-byte conversion behavior.
+Property names and string instruction names are case-insensitive. `Type` may be its numeric enum value or name. A request is limited to 128 instructions, each instruction to 64 parameters, and JSON depth to 16. Malformed instruction elements are skipped without rejecting otherwise valid elements. `Parameters[0]` is the controller index for controller commands: an index into the reply's `Devices`, or `-1` for the controller selected in DSX. An index with no connected controller is not applied (`NoController`).
 
-The response contains `Status`, `TimeReceived`, `isControllerConnected`, `BatteryLevel`, and `Devices`. Each device contains its index, stable device identity, device and connection type, battery level, and adaptive-trigger, lightbar, player-LED, Legacy player-LED, and microphone-LED capability flags.
+The response contains `Status`, `TimeReceived`, `isControllerConnected`, `BatteryLevel`, `Devices`, and `Diagnostics`. Each device contains its index, MAC address, device and connection type (names over the pipe), battery level, and the `IsSupportAT`, `IsSupportLightBar`, `IsSupportPlayerLED`, `IsSupportLegacyPlayerLED`, `IsSupportMicLED`, `IsSupportRumble`, `IsSupportHaptics`, and `IsSupportSpeaker` capability flags. Ignore fields you do not know; newer DSX builds add fields.
+
+`Diagnostics` explains anything DSX did not apply as written. It is empty when the whole packet was accepted. `Instruction` is the index in your `Instructions` array (absent for whole-packet problems). Read `Code` in code and show `Message` to developers:
+
+| Code | Meaning | Effect |
+| --- | --- | --- |
+| `InvalidPacket` | Not JSON, no `Instructions` array, or a limit exceeded | Nothing applied |
+| `InvalidInstruction` | Not an object, or missing/unknown `Type` | Instruction skipped |
+| `InvalidParameter` | Missing, non-integer, or out-of-range value | Types 1-8: applied the legacy way; `Rumble`: not applied |
+| `NoController` | Index not connected, or `-1` with nothing selected in DSX | Not applied |
+| `NotActivated` | DSX is not licensed for controller output right now, or `Audio` over Bluetooth without DSX+ | Not applied |
+| `Unsupported` | The controller has no such output (for example adaptive triggers on a DualShock 4); for `Haptics` also no haptics stream, or audio routing without an `AppId` or with an `AppId` that is not in the user's DSX game library; for `Audio` no speaker, or the controller's audio output is off | No visible effect; `Rumble`, `Haptics`, `Audio`: not applied |
+| `RateLimited` | A change arrived faster than the instruction's rate limit (`Rumble`: 20 ms per controller; Haptics and Audio: see below) | Not applied; the current effect continues |
+| `DisabledByUser` | The user turned off what this instruction drives (adaptive triggers, lights, haptics or audio) in DSX under **Settings > Networking > Mod system** | Not applied |
+| `InvalidIdentity` | `ModId` or `AppId` present but invalid | Identity ignored; the rest of the packet is applied |
+
+DSX checks values before it looks for a controller, so you can validate packets with no controller connected.
 
 ### Current command behavior
 
-`DSX.Mod.v1` is intentionally limited to the existing mod instruction enum:
-
-| Value | Type | Current behavior |
+| Value | Type | Parameters after the controller index |
 | ---: | --- | --- |
-| 0 | `GetDSXStatus` | Returns status/device information; no output effect |
-| 1 | `TriggerUpdate` | Updates the selected left/right adaptive trigger |
-| 2 | `RGBUpdate` | Sets lightbar red, green, blue, and brightness |
-| 3 | `PlayerLED` | Sets the five Legacy player-LED Boolean slots |
-| 4 | `TriggerThreshold` | Parsed compatibility no-op in the current Engine |
+| 0 | `GetDSXStatus` | None; changes nothing and returns the reply |
+| 1 | `TriggerUpdate` | Trigger (1 left, 2 right), mode, up to 11 mode values 0-255 |
+| 2 | `RGBUpdate` | Red, green, blue 0-255; brightness 0-255 (optional, default 255) |
+| 3 | `PlayerLED` | Five on/off LEDs. Deprecated: use 6 |
+| 4 | `TriggerThreshold` | Trigger (0 resets both, 1 left, 2 right), threshold 0-255 (when the emulated trigger reports pressed) |
 | 5 | `MicLED` | `On` (0), `Pulse` (1), or `Off` (2) |
-| 6 | `PlayerLEDNewRevision` | `One` through `Five`, or `AllOff` |
-| 7 | `ResetToUserSettings` | Releases the mod override and reapplies user settings |
+| 6 | `PlayerLEDNewRevision` | `One` through `Five` (0-4), or `AllOff` (5) |
+| 7 | `ResetToUserSettings` | None; drops this controller's output and threshold overrides now |
+| 8 | `ToMode` | Input (`ModInput`), mode: sticks 0 passthrough, 1 mouse, 2 scroll, 3 keyboard, 4 flick stick, 5 controller buttons, 6 disabled; motion 0 passthrough, 1 mouse, 2 left stick, 3 right stick, 4 both sticks, 5 keyboard, 6 controller buttons, 7 disabled; touchpad 0 passthrough, 1 mouse, 2 touchpad plus, 3 disabled |
+| 9 | `Rumble` | Large motor 0-255, small motor 0-255, duration 1-5000 ms (optional, default 1000); `[i, 0, 0]` stops. Not applied if any value is invalid |
+| 10 | `Haptics` | Form 0 stop, 1 preset, 2 game audio routing (section below) |
+| 11 | `Audio` | Action 0 play PCM, 1 stop, 2 volume on the controller speaker (section below) |
 
-The current Engine maps trigger modes `Resistance` (13) and `FEEDBACK` (21) to feedback, `SemiAutomaticGun` (16) and `WEAPON` (22) to weapon, `VibrateTrigger` (8), `AutomaticGun` (17), `VIBRATE_TRIGGER_10Hz` (19), and `VIBRATION` (23) to vibration, and `SLOPE_FEEDBACK` (24) to slope. Other trigger mode values currently produce the off effect. The custom-trigger helper emits the correct versioned vector, but `CustomTriggerValue` (12) is currently in that off-effect group. This guide does not redefine the existing Bow or AutomaticGun examples.
+Every trigger mode in `TriggerMode` is applied, including `CustomTriggerValue` (12): `Parameters[3]` is the `CustomTriggerValueMode` and the 7 raw bytes follow. Values outside a mode's range turn that trigger off and are reported in `Diagnostics`.
+
+Mod changes sit on top of the user's profile and are never saved. Every valid packet, including `GetDSXStatus`, keeps them alive; DSX drops them about 60 seconds after the last valid packet, when the transport is turned off, or on `ResetToUserSettings`. A `ToMode` remap survives `ResetToUserSettings` and ends with that 60-second lease. Send a packet at least every few seconds while your changes should last.
 
 Controller capability filtering, entitlement checks, override expiry, revocation, and reset behavior are shared with Legacy UDP in the Engine; the pipe is not a second controller backend.
+
+### Haptics and controller speaker (types 10 and 11)
+
+Requires DSX 3 Beta 3 or later. Older builds answer `InvalidInstruction` (unknown `Type`).
+
+**Identity.** Two optional root keys sit next to `Instructions`:
+
+```json
+{"ModId": "my-mod.cp2077", "AppId": 1091500,
+ "Instructions": [{"Type": 10, "Parameters": [-1, 1, 0, 160, 64, 300]}]}
+```
+
+| Key | Rule |
+| --- | --- |
+| `ModId` | 1-64 characters from `A-Z a-z 0-9 . _ -`. Names your mod in DSX (live feed, "talking to DSX" on the game). |
+| `AppId` | The game's Steam app id, 1-4294967295. A numeric string is accepted. |
+
+Both are optional; packets without them keep working for every type with unchanged replies. An invalid value is ignored and reported as `InvalidIdentity`; the rest of the packet is applied. Haptics audio routing (form 2) needs `AppId`; everything else works without it. In the SDK set `client.ModId` and `client.AppId` once and every packet carries them.
+
+**What the user allows.** In DSX, **Settings > Networking > Mod system** has one switch for each group of outputs: **Let mods control adaptive triggers** (types 1 and 4), **Let mods control lights** (2, 3, 5 and 6), **Let mods play haptics and rumble** (9 and 10) and **Let mods play sound on the controller** (11). All four are on by default and apply to every mod and both transports. An instruction whose switch is off is not applied and the reply lists `DisabledByUser`; tell the user which switch to turn on. Stopping (`Haptics` form 0, `Audio` action 1) is always allowed. Turning a switch off ends what mods were playing in that group at once and gives the user's own profile back.
+
+**Supported controllers.** Haptics: DualSense, DualSense Edge and PS VR2 Sense. Speaker: DualSense and DualSense Edge, and a USB DualShock 4 V2. Over USB; over Bluetooth only with DSX+, under the same rules as DSX's own Bluetooth haptics and speaker audio (`NotActivated` or `Unsupported` otherwise). Every other controller answers `Unsupported`. Check the device flags `IsSupportHaptics` and `IsSupportSpeaker` first.
+
+`Haptics` (10), `Parameters[1]` is the form:
+
+| Form | Parameters | Effect |
+| --- | --- | --- |
+| 0 Stop | `[c, 0]` | Ends this controller's mod haptics now (preset and audio routing) |
+| 1 Preset | `[c, 1, waveform, frequency, intensity, duration]` | Waveform 0 sine, 1 square, 2 triangle, 3 sawtooth, 4 white noise, 5 pink noise; frequency 20-500 Hz (noise ignores it but it must be valid); intensity 0-255, where 255 is the user's own haptics strength and never more, 0 stops; duration 1-5000 ms (optional, default 200) |
+| 2 Audio routing | `[c, 2, gain, band]` | Drives the haptics from the game's own audio (the game DSX knows for `AppId` in its game library; `Unsupported` if it is not there). Gain 1-100 % of the user's haptics strength; band 0 full range (the user's equalizer), 1 low, 2 high |
+
+While a preset or routing runs, the controller's other rumble also plays through the mod's waveform; `Stop`, `ResetToUserSettings` or the 60-second lease restores the user's profile. A resend of the same values only renews the effect. Mod `Rumble` and a preset share one contribution: the latest wins.
+
+`Audio` (11), `Parameters[1]` is the action:
+
+| Action | Parameters | Effect |
+| --- | --- | --- |
+| 0 Play | `[c, 0, sampleRate, volume, pcm]` | Sample rate 8000-48000 Hz; volume 0-100; `pcm` is base64 of signed 16-bit little-endian mono samples, 2-32,768 bytes (about 1 s at 16 kHz). Replaces the sound that is playing; sounds do not loop |
+| 1 Stop | `[c, 1]` | Stops this controller's mod sound |
+| 2 Volume | `[c, 2, volume]` | Volume 0-100 of the sound that is playing now |
+
+The sound goes to the speaker only, never to the haptics, and is mixed into the audio DSX streams to that controller (`Unsupported` when that controller's audio output is off in its profile). One sound per controller: a Play replaces any mod sound there, and Stop and Volume act on it whichever mod started it. If DSX is not already streaming audio to the controller, the first Play starts the stream and the sound begins about a second later; DSX stops that stream 5 seconds after the last sound ends. Longer sounds are sent as several Plays.
+
+**Limits.** DSX clamps everything a mod sends:
+
+- haptic intensity and routing gain never exceed the user's own haptics strength; the user's channel intensities and "Haptics channels off" still apply;
+- sound peak is at most `volume / 100 x 0.5` of full scale, and the controller then applies the user's speaker volume, so a mod is never louder than the user's setting;
+- durations up to 5000 ms; one sound of at most 32,768 bytes; the 65,507-byte packet limit is unchanged;
+- rate: one Haptics instruction per 20 ms per mod, one preset or `Rumble` change per 20 ms per controller, one routing change per second per controller, one Play per 50 ms per mod per controller. Faster: `RateLimited`, the current effect continues;
+- any missing, non-integer or out-of-range value: `InvalidParameter`, not applied.
+
+SDK helpers: `PlayHapticPresetAsync`, `RouteGameAudioToHapticsAsync`, `StopHapticsAsync`, `PlaySoundAsync` (takes `short[]` samples and does the base64), `StopSoundAsync`, `SetSoundVolumeAsync`; the same builders are on `ModInstructions`. The example runs all three with `--haptics-audio-demo <Steam app id>`.
 
 ### Migrating from Legacy UDP
 
@@ -136,6 +213,7 @@ Controller capability filtering, entitlement checks, override expiry, revocation
 3. Call `Connect` or `ConnectAsync` once and reuse the connection.
 4. Await one response for each `SendInstructionsAsync` request.
 5. Ask users to enable `use_mod_pipe`. They may disable `use_incoming_udp` after all their mods migrate.
+6. Set `ModId` (and `AppId` for the game your mod belongs to) on the client once. Packets without them keep working, and DSX shows them in the Mod System live feed. Haptics audio routing needs `AppId`.
 
 Do not send HTTP, private Engine handshakes, roles, or lifecycle paths to `DSX.Mod.v1`; they are not part of this protocol.
 
@@ -226,6 +304,29 @@ packet = AddTriggerThresholdToPacket(packet, controllerIndex, Trigger.Right, 0);
 SendDataToDSX(packet);
 GetDataFromDSX();
 ```
+___________________
+
+#### Haptics and controller speaker (DSX 3 Beta 3 and later)
+```cs
+// Haptics (10) and Audio (11) run while the user leaves "Let mods play haptics and rumble" and "Let mods play sound
+// on the controller" on in DSX (Settings > Networking > Mod system); otherwise the reply lists DisabledByUser.
+// Audio routing also needs the game's Steam app id on the packet.
+// Usage ==============
+
+Packet packet = new Packet { ModId = "my-mod.cp2077", AppId = 1091500 };
+int controllerIndex = -1; // the controller selected in DSX
+
+packet = AddHapticPresetToPacket(packet, controllerIndex, HapticsWaveform.Sine, 160, 64, 300); // 160 Hz, 25 % of the user's strength, 300 ms
+// or: AddHapticAudioRoutingToPacket(packet, controllerIndex, 50, HapticsBand.Low);           // game audio -> haptics, 50 %
+// stop: AddStopHapticsToPacket(packet, controllerIndex);
+
+packet = AddPlaySoundToPacket(packet, controllerIndex, 16000, 60, samples);                    // short[] mono PCM, at most 16,384 samples
+// stop: AddStopSoundToPacket(packet, controllerIndex); volume: AddSoundVolumeToPacket(packet, controllerIndex, 30);
+
+SendDataToDSX(packet);
+GetDataFromDSX();
+```
+The example program runs both with `DSX_ModSystem_Example.exe --haptics-audio-demo <Steam app id>`. Legacy UDP cannot prove who sent a packet, so the user's switches in DSX are the only gate; DSX clamps every value either way.
 ___________________
 
 ### Adaptive Triggers
@@ -666,3 +767,11 @@ SendDataToDSX(packet);
 GetDataFromDSX();
 ```
 ___________________
+
+## License
+
+Everything in this folder (the mod system: the pipe SDK in `DSX_Mod_Pipe_Example/`, the UDP example in `Mod System (DSX v3.1+)/`, this protocol guide and its code samples) is under [Apache-2.0](./LICENSE). Anyone may use, change and ship it, commercial apps included. Keep the [NOTICE](./NOTICE) file, which credits "DSX by Paliverse".
+
+The DSX name and logo are not licensed; how to say "Works with DSX": [TRADEMARKS.md](./TRADEMARKS.md).
+
+Mods built with the SDK belong to their authors and keep their own licenses. This license covers only this folder; the rest of the repository (for example `Translations/`) is not covered.

@@ -14,8 +14,53 @@ namespace DSX.ModSdk
             await FragmentedFrameIsReadExactlyAsync().ConfigureAwait(false);
             await InvalidLengthsAreRejectedAsync().ConfigureAwait(false);
             CustomTriggerKeepsReservedModeSlot();
+            HapticsAudioAndEnvelopeLayouts();
             VersionedEngineLayoutsAreConstrained();
             await SpoofServerReceivesNoFrameBytesAsync().ConfigureAwait(false);
+        }
+
+        private static void HapticsAudioAndEnvelopeLayouts()
+        {
+            string Json(object value) => Newtonsoft.Json.JsonConvert.SerializeObject(value);
+
+            Assert(Json(ModInstructions.HapticPreset(-1, HapticsWaveform.Square, 160, 128, 120)) ==
+                   "{\"Type\":10,\"Parameters\":[-1,1,1,160,128,120]}", "The haptic preset layout changed.");
+            Assert(Json(ModInstructions.HapticAudioRouting(0, 50, HapticsBand.Low)) ==
+                   "{\"Type\":10,\"Parameters\":[0,2,50,1]}", "The haptic routing layout changed.");
+            Assert(Json(ModInstructions.StopHaptics(1)) == "{\"Type\":10,\"Parameters\":[1,0]}",
+                "The haptic stop layout changed.");
+            Assert(Json(ModInstructions.PlaySound(-1, 16000, 60, new short[] { 0, 1, -2 })) ==
+                   "{\"Type\":11,\"Parameters\":[-1,0,16000,60,\"AAABAP7/\"]}",
+                "The sound layout or its little-endian PCM changed.");
+            Assert(Json(ModInstructions.StopSound(0)) == "{\"Type\":11,\"Parameters\":[0,1]}", "The sound stop layout changed.");
+            Assert(Json(ModInstructions.SetSoundVolume(0, 30)) == "{\"Type\":11,\"Parameters\":[0,2,30]}",
+                "The sound volume layout changed.");
+
+            Assert(Json(new Packet()) == "{\"Instructions\":[]}", "A packet without identity gained envelope keys.");
+            Assert(Json(new Packet { ModId = "my-mod.cp2077", AppId = 1091500 }) ==
+                   "{\"Instructions\":[],\"ModId\":\"my-mod.cp2077\",\"AppId\":1091500}", "The envelope keys changed.");
+
+            Assert(DsxModClient.IsValidModId("A.z_0-9") && DsxModClient.IsValidModId(new string('a', 64)),
+                "A valid ModId was refused.");
+            Assert(!DsxModClient.IsValidModId("") && !DsxModClient.IsValidModId(new string('a', 65)) &&
+                   !DsxModClient.IsValidModId("my mod") && !DsxModClient.IsValidModId("mod/../x") &&
+                   !DsxModClient.IsValidModId("mod\u00e9"), "An invalid ModId was accepted.");
+            ExpectArgument(() => ModInstructions.PlaySound(0, 16000, 60, new short[0]), "An empty sound was accepted.");
+            ExpectArgument(() => ModInstructions.PlaySound(0, 16000, 60, new short[ModInstructions.MaximumSoundSamples + 1]),
+                "An oversized sound was accepted.");
+        }
+
+        private static void ExpectArgument(Action action, string message)
+        {
+            try
+            {
+                action();
+            }
+            catch (ArgumentException)
+            {
+                return;
+            }
+            throw new InvalidOperationException(message);
         }
 
         private static void VersionedEngineLayoutsAreConstrained()
