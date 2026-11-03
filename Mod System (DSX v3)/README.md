@@ -1,4 +1,5 @@
 # DSX Mod System
+Mods allow you to send data to DSX via UDP communications to control things like Adaptive Triggers and LEDs connected to DSX.
 
 DSX has two separate public mod transports. They share the same narrow Engine command processor, but they have different framing and security properties.
 
@@ -221,6 +222,45 @@ Do not send HTTP, private Engine handshakes, roles, or lifecycle paths to `DSX.M
 
 The remainder of this page describes the preserved Legacy v2 UDP packet helpers and examples. Legacy UDP is unauthenticated. It works only when `use_incoming_udp` is explicitly enabled and retains its configured address/port and compatibility port file.
 
+### Quick Access
+
+- [Reset To User Settings](#reset-to-user-settings)
+- [Lightbar LED](#lightbar-led)
+- [Player LED](#player-led)
+- [Mic LED](#mic-led)
+- [Trigger Threshold](#trigger-threshold)
+- [Haptics and controller speaker](#haptics-and-controller-speaker-dsx-3-beta-3-and-later)
+- [Adaptive Triggers](#adaptive-triggers)
+ - DSX v3.1+ Adaptive Trigger Modes
+     - [OFF](#off)
+     - [FEEDBACK](#feedback)
+     - [WEAPON](#weapon)
+     - [VIBRATION](#vibration)
+     - [SLOPE_FEEDBACK](#slope_feedback)
+     - [MULTIPLE_POSITION_FEEDBACK](#multiple_position_feedback)
+     - [MULTIPLE_POSITION_VIBRATION](#multiple_position_vibration)
+ - DSX v2 Adaptive Trigger Modes (LEGACY // Avoid Using)
+     - [Normal](#normal)
+     - [GameCube](#gamecube)
+     - [VerySoft](#verysoft)
+     - [Soft](#soft)
+     - [Hard](#hard)
+     - [VeryHard](#veryhard)
+     - [Hardest](#hardest)
+     - [Rigid](#rigid)
+     - [VibrateTrigger](#vibratetrigger)
+     - [Choppy](#choppy)
+     - [Medium](#medium)
+     - [VibrateTriggerPulse](#vibratetriggerpulse)
+     - [CustomTriggerValue](#customtriggervalue)
+     - [Resistance](#resistance)
+     - [Bow](#bow)
+     - [Galloping](#galloping)
+     - [SemiAutomaticGun](#semiautomaticgun)
+     - [AutomaticGun](#automaticgun)
+     - [Machine](#machine)
+     - [VIBRATE_TRIGGER_10Hz](#vibrate_trigger_10hz)
+
 ### Usage:
 ___________________
 #### Multiple Instructions Sent Together
@@ -235,6 +275,21 @@ packet = AddPlayerLEDToPacket(packet, controllerIndex, PlayerLEDNewRevision.One)
 packet = AddMicLEDToPacket(packet, controllerIndex, MicLEDMode.Pulse);
 packet = AddAdaptiveTriggerToPacket(packet, controllerIndex, Trigger.Left, TriggerMode.GameCube, new List<int>());
 packet = AddAdaptiveTriggerToPacket(packet, controllerIndex, Trigger.Right, TriggerMode.Resistance, new List<int> { 0, 8 });
+
+SendDataToDSX(packet);
+GetDataFromDSX();
+```
+___________________
+#### Reset To User Settings
+```cs
+// When sent to DSX, it will discard any modifications
+// sent to the controller and apply the settings from the profile it's attached to in DSX
+// Usage ==============
+
+Packet packet = new Packet();
+int controllerIndex = 0;
+
+packet = AddResetToPacket(packet, controllerIndex);
 
 SendDataToDSX(packet);
 GetDataFromDSX();
@@ -332,21 +387,7 @@ ___________________
 ### Adaptive Triggers
 
 ___________________
-#### Reset To User Settings
-```cs
-// When sent to DSX, it will discard any modifications
-// sent to the controller and apply the settings from the profile it's attached to in DSX
-// Usage ==============
 
-Packet packet = new Packet();
-int controllerIndex = 0;
-
-packet = AddResetToPacket(packet, controllerIndex);
-
-SendDataToDSX(packet);
-GetDataFromDSX();
-```
-___________________
 ### DSX v3.0+ Adaptive Trigger Modes
 #### OFF
 ```cs
@@ -460,8 +501,9 @@ GetDataFromDSX();
 ___________________
 ### DSX v2 Adaptive Trigger Modes (Legacy)
 #### Normal
-```cs
+ ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -477,6 +519,7 @@ ___________________
 #### GameCube
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -492,6 +535,7 @@ ___________________
 #### VerySoft
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -507,6 +551,7 @@ ___________________
 #### Soft
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -522,6 +567,7 @@ ___________________
 #### Hard
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -537,6 +583,7 @@ ___________________
 #### VeryHard
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -552,6 +599,7 @@ ___________________
 #### Hardest
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -567,6 +615,7 @@ ___________________
 #### Rigid
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -583,6 +632,7 @@ ___________________
 ```cs
 // Needs 1 Param in List<int> (Frequency: 0-255)
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -598,6 +648,7 @@ ___________________
 #### Choppy
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -613,6 +664,7 @@ ___________________
 #### Medium
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -628,6 +680,7 @@ ___________________
 #### VibrateTriggerPulse
 ```cs
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -644,6 +697,7 @@ ___________________
 ```cs
 // With CustomTriggerValueMode
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -660,6 +714,7 @@ ___________________
 ```cs
 // Needs 2 Params in List<int> (Start: 0-9) -> (Force: 0-8)
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -676,6 +731,7 @@ ___________________
 ```cs
 // Needs 4 Params in List<int> (Start: 0-8) -> (End: 0-8) -> (Force: 0-8) -> (SnapForce: 0-8)
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -692,6 +748,7 @@ ___________________
 ```cs
 // Needs 5 Params in List<int> (Start: 0-8) -> (End: 0-9) -> (FirstFoot: 0-6) -> (SecondFoot: 0-7) -> (Frequency: 0-255)
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -708,6 +765,7 @@ ___________________
 ```cs
 // Needs 3 Params in List<int> (Start: 2-7) -> (End: 0-8) -> (Force: 0-8)
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -724,6 +782,7 @@ ___________________
 ```cs
 // Needs 3 Params in List<int> (Start: 2-7) -> (End: 0-8) -> (Force: 0-8)
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -740,6 +799,7 @@ ___________________
 ```cs
 // Needs 6 Params in List<int> (Start: 0-8) -> (End: 0-9) -> (StrengthA: 0-7) -> (StrengthB: 0-7) -> (Frequency: 0-255) -> (Period: 0-2)
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
@@ -756,6 +816,7 @@ ___________________
 ```cs
 // Applies Vibration Effect with 10 Hz (Frequency)
 // Usage ==============
+// (LEGACY // Avoid Using)
 
 Packet packet = new Packet();
 int controllerIndex = 0;
