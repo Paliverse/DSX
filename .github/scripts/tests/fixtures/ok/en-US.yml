@@ -1,0 +1,4 @@
+Greeting: "Hello, {0}"
+Haptics: "Haptics"
+profiles.Count.one: "{0} profile"
+profiles.Count.other: "{0} profiles"
