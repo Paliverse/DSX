@@ -1,0 +1,8 @@
+# DSX glossary: Chinese (Traditional) (zh-Hant)
+# DSX's Chinese (Traditional) text uses these terms. AI translation follows them, and so do reviewers.
+# To add or change a term, send a pull request that edits this file. See ../CONTRIBUTING.md.
+#
+# One entry per term:
+# - en: "English term"
+#   term: "Chinese (Traditional) term"
+#   note: "Optional: when to use it, or what to avoid"
