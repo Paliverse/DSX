@@ -89,5 +89,3 @@ To run the check on your computer: `pip install pyyaml`, then `python .github/sc
 ## Questions
 
 Ask on [Discord](https://discord.gg/PUThpCFByn).
-
-By sending a pull request, you agree that Paliverse Apps LLC may use, change and ship your translation in DSX.
