@@ -6,3 +6,359 @@
 # - en: "English term"
 #   term: "Romanian term"
 #   note: "Optional: when to use it, or what to avoid"
+
+# Global rules for Romanian:
+# - Addressing: ALWAYS use polite 2nd person plural ("dvs.", "Selectați", "Conectați", "Verificați"), NEVER 2nd person singular ("tu", "tău", "tale", "îți", "Selectează") or unabbreviated "dumneavoastră".
+# - Capitalization: ALWAYS mirror en-US.yml capitalization (Sentence case, capitalized UI/mode names when English capitalizes them, uppercase acronyms like OEM/USB/LED/EQ/BT/PC/ID/FPS/MIDI/OSC/UDP/TCP, never ALL CAPS unless English uses ALL CAPS).
+# - Controller skin names: ALWAYS keep official manufacturer color and edition names in English (e.g. "DualSense® White", "DualSense Edge® White", "Access™ White", "PS VR2 Sense™ (L) White").
+# - Spelling (DOOM3): attach Romanian articles/plurals WITHOUT hyphen when pronunciation matches spelling ("stickul", "stickuri", "skinul", "touchpadul", "trackpaduri", "gamepadul", "feedbackul", "clipboardul", "buguri", "flickuri"). Use a hyphen for silent endings or acronyms ("mouse-ul", "firmware-ul", "hardware-ul", "software-ul", "glitch-uri", "LED-uri", "PC-ul", "ID-ul").
+# - Plurals (CLDR ro): .one (1), .few (0, 2-19), .other (20+, always include "de" before the noun, e.g. "{0} de profiluri").
+# - Trademarks & proper names: keep exact spelling for DSX, DSX+, DSX Engine, Ask DSX, Hey DSX, DualSense®, DualSense Edge®, DUALSHOCK®4, Access™, PS VR2 Sense™, PlayStation, Xbox, Steam, Steam Cloud, Steam Input, HidHide, VirtualPad, GameInput, SpeakerFX, Cemuhook, OSC, Raw Input.
+
+# --- Addressing, Capitalization & Official Names ---
+
+- en: "You"
+  term: "Dvs."
+  note: "ALWAYS address the user in polite 2nd person plural everywhere (pronouns and ALL imperative/indicative verbs: \"Selectați\", \"Conectați\", \"Țineți apăsat\", \"Editați\", \"Verificați\"). NEVER use 2nd person singular (\"tu\", \"Selectează\", \"Conectează\", \"îți\") or unabbreviated \"dumneavoastră\"."
+
+- en: "Your"
+  term: "Dvs."
+  note: "ALWAYS use \"dvs.\" (e.g. \"setările dvs.\", \"controlerul dvs.\"), NEVER \"tău\", \"ta\", \"tăi\", \"tale\", or \"dumneavoastră\"."
+
+- en: "Off"
+  term: "Dezactivat"
+  note: "ALWAYS match English capitalization: \"Dezactivat\" for \"Off\", \"dezactivat\" for \"off\". NEVER use ALL CAPS (\"DEZACTIVAT\") unless English uses ALL CAPS."
+
+- en: "On"
+  term: "Activat"
+  note: "ALWAYS match English capitalization: \"Activat\" for \"On\", \"activat\" for \"on\". NEVER use ALL CAPS unless English uses ALL CAPS."
+
+- en: "Preview"
+  term: "Previzualizare"
+  note: "Match English capitalization (e.g. \"Hey DSX (Previzualizare)\" for \"Hey DSX (Preview)\")."
+
+- en: "OEM"
+  term: "OEM"
+  note: "Always keep uppercase matching English (\"OEM 1\", \"OEM 102\", \"OEM virgulă\"), never \"Oem\"."
+
+- en: "DualSense® White"
+  term: "DualSense® White"
+  note: "Keep ALL official controller skin, color, and edition names in English exactly as in en-US.yml (e.g. \"DualSense® White\", \"DualSense Edge® White\", \"Access™ White\", \"PS VR2 Sense™ (L) White\", \"Xbox Series White\"). Do not translate official color names like \"White\" to \"Alb\"."
+
+# --- Controller & Hardware ---
+
+- en: "Controller"
+  term: "Controler"
+  note: "Plural: \"controlere\". Do not use \"gamepad\" unless English explicitly says \"Gamepad\". Match English capitalization."
+
+- en: "Gamepad"
+  term: "Gamepad"
+  note: "Definite: \"gamepadul\", \"gamepadului\" (no hyphen, DOOM3). Use only when English explicitly says \"Gamepad\"."
+
+- en: "Stick"
+  term: "Stick"
+  note: "Definite: \"stickul\", plural: \"stickuri\" (no hyphen, DOOM3). Never translate as \"joystick\" when English says \"stick\"."
+
+- en: "Trigger"
+  term: "Declanșator"
+  note: "Neuter noun; plural: \"declanșatoare\" (\"ambele declanșatoare\", not \"ambii declanșatori\"). Avoid \"trăgaci\" in technical UI (allowed only in puns like achievement titles)."
+
+- en: "Adaptive triggers"
+  term: "Declanșatoare adaptive"
+  note: "Match English capitalization."
+
+- en: "Trigger stop"
+  term: "Opritor declanșator"
+  note: "Plural: \"opritoare declanșator\". Use consistently instead of \"oprire declanșator\". For L2/R2 stops, use parallel phrasing: \"Opritor scurt/mediu/complet declanșator L2/R2\"."
+
+- en: "Impulse triggers"
+  term: "Declanșatoare cu impuls"
+  note: "Match English capitalization when referenced as a feature/setting name."
+
+- en: "Face buttons"
+  term: "Butoane de acțiune"
+
+- en: "Shoulder buttons"
+  term: "Butoane de umăr"
+  note: "Also use for \"Bumpers\" (\"Declanșatoare și butoane de umăr\")."
+
+- en: "Back button"
+  term: "Buton spate"
+  note: "Plural: \"butoane spate\". For DualSense Edge / DS4 back buttons (\"Buton spate stânga/dreapta\")."
+
+- en: "Paddle"
+  term: "Padelă"
+  note: "For Xbox Elite paddles (\"Padelă stânga 1/2\", \"Padelă dreapta 1/2\")."
+
+- en: "D-pad"
+  term: "D-pad"
+  note: "Match English capitalization (capital \"D\", lowercase \"pad\")."
+
+- en: "Touchpad"
+  term: "Touchpad"
+  note: "Definite: \"touchpadul\", \"touchpadului\" (no hyphen, DOOM3)."
+
+- en: "Trackpad"
+  term: "Trackpad"
+  note: "Definite: \"trackpadul\", plural: \"trackpaduri\" (no hyphen, DOOM3). Use consistent phrasing: \"trackpadul stâng/drept\"."
+
+- en: "Light bar"
+  term: "Bară luminoasă"
+  note: "Definite: \"bara luminoasă\"."
+
+- en: "Player indicator"
+  term: "Indicator de jucător"
+  note: "For player slots, use consistent forms: \"Jucător 1\" through \"Jucător 5\" (do not mix \"Jucător\" and \"Jucătorul\")."
+
+- en: "Mute button"
+  term: "Butonul dezactivare sunet"
+  note: "Match English capitalization: when English writes \"the Mute button\" inside a sentence, write \"butonul Dezactivare sunet\"."
+
+- en: "Gyro"
+  term: "Giroscop"
+  note: "Use for both \"Gyro\" and \"Gyroscope\"."
+
+- en: "Cross"
+  term: "Cruce"
+  note: "PlayStation face buttons: \"Cruce\", \"Cerc\", \"Pătrat\", \"Triunghi\" (always capitalized as button names, matching English)."
+
+- en: "Options"
+  term: "Opțiuni"
+  note: "For the PlayStation Options button, translate consistently as \"Opțiuni\" (matching English capitalization), never leave untranslated as \"Options\"."
+
+- en: "Create"
+  term: "Creare"
+  note: "For the PlayStation Create button (match English capitalization: \"butonul Creare\" for \"Create button\")."
+
+- en: "Headset"
+  term: "Căști"
+  note: "When paired next to \"Headphone\" (e.g. hardware detection counters), distinguish as \"căști cu microfon\" (Headset) vs \"căști audio\" (Headphone)."
+
+# --- Audio, Haptics & Rumble ---
+
+- en: "Haptics"
+  term: "Haptică"
+  note: "Feminine singular noun (\"haptica\", \"hapticii\"). Never use plural \"haptice\"."
+
+- en: "Haptic feedback"
+  term: "Feedback haptic"
+  note: "Definite: \"feedbackul haptic\" (no hyphen, DOOM3)."
+
+- en: "Rumble"
+  term: "Vibrații"
+  note: "Or singular \"vibrație\" when referring to a single effect or motor."
+
+- en: "Rumble to haptics"
+  term: "Vibrații în haptică"
+  note: "Match English capitalization when referenced as a mode name."
+
+- en: "Passthrough"
+  term: "Transmitere directă"
+  note: "Use consistently across rumble, haptics, adaptive triggers, LED, motion, and touchpad settings (avoid shortening to just \"Transmitere\"). Match English capitalization."
+
+- en: "System audio"
+  term: "Audio de sistem"
+  note: "Match English capitalization: \"Audio de sistem\" when English writes \"System audio\", \"audio de sistem\" when lowercase."
+
+- en: "Gain"
+  term: "Amplificare"
+
+- en: "Latency"
+  term: "Latență"
+
+- en: "Dropout"
+  term: "Întrerupere"
+  note: "Plural: \"întreruperi\" (audio/haptic dropouts)."
+
+- en: "Buffer"
+  term: "Memorie tampon"
+  note: "Use consistently instead of mixing \"memorie tampon\" and \"buffer\"."
+
+- en: "Packetizer"
+  term: "Pachetizator"
+  note: "Use consistently instead of \"împachetator\"."
+
+- en: "Packetizer prime"
+  term: "Preumplere pachetizator"
+  note: "Use consistently instead of \"preîncărcare\"."
+
+- en: "Resampler"
+  term: "Reeșantionator"
+  note: "Process: \"reeșantionare\"."
+
+- en: "Downmix"
+  term: "Downmix"
+  note: "Keep technical term unchanged."
+
+- en: "Equalizer"
+  term: "Egalizator"
+  note: "Abbreviation: \"EQ\" (always uppercase, matching English)."
+
+- en: "Sawtooth wave"
+  term: "Undă dinte de fierăstrău"
+  note: "Match other wave names: \"Undă sinusoidală\", \"Undă pătrată\", \"Undă triunghiulară\". Not \"Valul dinților de fierăstrău\"."
+
+# --- Input, Mapping & Activators ---
+
+- en: "Mapping"
+  term: "Mapare"
+  note: "Plural: \"mapări\". Verb: \"mapați\" / \"remapați\" (always polite plural)."
+
+- en: "Activator"
+  term: "Activator"
+  note: "Neuter noun; plural: \"activatoare\" (never \"activatori\")."
+
+- en: "Combo"
+  term: "Combinație"
+  note: "Plural: \"combinații\"."
+
+- en: "Deadzone"
+  term: "Zonă moartă"
+  note: "Plural: \"zone moarte\". Anti-deadzone = \"Anti-zonă moartă\". Match English capitalization when referenced as a setting name (e.g. \"Zonă moartă\" for \"Deadzone\")."
+
+- en: "Flick stick"
+  term: "Flick-stick"
+  note: "Single flick: \"flick\", plural: \"flickuri\" (no hyphen, DOOM3)."
+
+- en: "Polling rate"
+  term: "Rată de raportare"
+
+- en: "Hold"
+  term: "Menținere"
+  note: "As a toggle mode/noun: \"Menținere\" (match English capitalization). As an instruction verb: \"Țineți apăsat\" or \"Mențineți\" (polite plural)."
+
+- en: "Toggle"
+  term: "Comutare"
+  note: "As a mode/noun: \"Comutare\" (match English capitalization). Verb: \"Comutați\" (polite plural)."
+
+- en: "Switch"
+  term: "Schimbare"
+  note: "Use \"Schimbare\" specifically for the Mapping Lab toggle mode to distinguish it from \"Toggle\" (\"Comutare\"); match English capitalization. As a general verb (e.g. switch profiles): \"Comutați\" (polite plural)."
+
+- en: "Roll in"
+  term: "Apăsare succesivă"
+  note: "Combo timing mode."
+
+- en: "Tap"
+  term: "Atingere"
+  note: "Gesture noun: \"Atingere\"; verb: \"Atingeți\" (polite plural)."
+
+- en: "Swipe"
+  term: "Glisare"
+  note: "Gesture noun: \"Glisare\" (always use \"spre stânga/dreapta\", do not mix \"la stânga\" and \"spre stânga\"). Verb: \"Glisați\" (polite plural)."
+
+- en: "Pinch"
+  term: "Ciupire"
+
+- en: "Shortcut"
+  term: "Comandă rapidă"
+  note: "Plural: \"comenzi rapide\"."
+
+- en: "Macro"
+  term: "Macrocomandă"
+
+- en: "Turbo"
+  term: "Turbo"
+  note: "Match English capitalization (\"Turbo\" when capitalized in English, \"turbo\" when lowercase)."
+
+- en: "Native mode"
+  term: "Mod Nativ"
+  note: "Match English capitalization of \"Native\": \"Mod Nativ\" as a label, \"modul Nativ\" in prose."
+
+- en: "Virtual controller"
+  term: "Controler virtual"
+
+- en: "Virtual device"
+  term: "Dispozitiv virtual"
+
+# --- Profiles, Presets & Library ---
+
+- en: "Profile"
+  term: "Profil"
+  note: "Plural: \"profiluri\" (never \"profile\")."
+
+- en: "Internal profile"
+  term: "Profil intern"
+  note: "Use \"Profiluri de pe controler\" for \"Onboard profiles\"."
+
+- en: "Preset"
+  term: "Presetare"
+  note: "Plural: \"presetări\"."
+
+- en: "Backup"
+  term: "Copie de rezervă"
+  note: "Plural: \"copii de rezervă\"."
+
+- en: "Rollback copy"
+  term: "Copie de revenire"
+  note: "Plural: \"copii de revenire\"."
+
+- en: "Restore"
+  term: "Restaurați"
+  note: "Noun: \"Restaurare\". Always use polite plural \"Restaurați\" instead of mixing \"Restaurați\" and \"Restabiliți\"."
+
+- en: "Reset"
+  term: "Resetați"
+  note: "Noun: \"Resetare\". Always use polite plural."
+
+- en: "Skin"
+  term: "Skin"
+  note: "Definite: \"skinul\", plural: \"skinuri\" (no hyphen, DOOM3). Do not translate as \"aspect\" to avoid colliding with \"Appearance\"."
+
+- en: "Appearance"
+  term: "Aspect"
+
+- en: "Game art"
+  term: "Imagini pentru joc"
+
+- en: "Cover"
+  term: "Copertă"
+  note: "Game library cover art."
+
+- en: "Header"
+  term: "Banner"
+  note: "Game library header image (\"Schimbați bannerul…\", \"Banner personalizat\")."
+
+- en: "Playtime"
+  term: "Timp de joc"
+  note: "Never \"timp de joacă\"."
+
+# --- System, Networking & UI ---
+
+- en: "Pairing"
+  term: "Asociere"
+  note: "Verb: \"Asociați\" (polite plural). State: \"Asociat\" / \"Neasociat\"."
+
+- en: "Forget"
+  term: "Uitați"
+  note: "For removing paired/saved controllers (polite plural)."
+
+- en: "Allow list"
+  term: "Listă de permisiuni"
+  note: "HidHide access mode."
+
+- en: "Block list"
+  term: "Listă de blocare"
+  note: "HidHide access mode."
+
+- en: "Log"
+  term: "Jurnal"
+  note: "Plural: \"jurnale\" (\"fișiere jurnal\")."
+
+- en: "System tray"
+  term: "Bară de sistem"
+
+- en: "Taskbar"
+  term: "Bară de activități"
+
+- en: "Track"
+  term: "Piesă"
+  note: "For media controls (\"Piesa următoare\", \"Piesa anterioară\"). Never translate as \"traseu\"."
+
+- en: "Push to talk"
+  term: "Apăsați și vorbiți"
+  note: "Use polite 2nd person plural, not \"Apasă și vorbește\". Match English capitalization."
+
+- en: "Type by voice"
+  term: "Tastare vocală"
+  note: "Match English capitalization."
