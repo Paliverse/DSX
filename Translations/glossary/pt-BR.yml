@@ -7,6 +7,117 @@
 #   term: "Portuguese (Brazil) term"
 #   note: "Optional: when to use it, or what to avoid"
 
+# --- Haptics & Audio ---
 - en: "Haptics"
   term: "Resposta tátil"
   note: "Not \"Hápticos\"."
+
+- en: "Haptic Feedback"
+  term: "Resposta tátil"
+  note: "Base term for controller haptic feedback."
+
+- en: "Audio Haptics"
+  term: "Áudio háptico"
+  note: "Use \"Áudio háptico\" for feature/tab titles; use \"Resposta tátil de áudio\" when referring to active behavior or audio-generated effect."
+
+- en: "Turn system audio into haptic feedback"
+  term: "Converter áudio do sistema em resposta tátil"
+
+- en: "Mute / Unmute"
+  term: "Ativar/Desativar mudo"
+  note: "Omit definite article \"o\" (Windows standard). Use \"Mic\" -> \"Mic\" in compact spaces, \"Microphone\" -> \"Microfone\" in full labels."
+
+- en: "Mute Native Behaviour"
+  term: "Comportamento Nativo do Mudo"
+  note: "Avoid \"Silenciamento\" in titles."
+
+- en: "Internal Headphone Jack Volume"
+  term: "Volume da Entrada de Fone de Ouvido do Controle"
+  note: "Adapt \"Internal\" to \"do Controle\" to avoid ambiguity with Windows audio."
+
+# --- Hardware, Sticks & Buttons ---
+- en: "Joystick / Stick"
+  term: "Analógico"
+  note: "Standardize both Joystick and Stick as \"Analógico\"."
+
+- en: "Scroll Wheel"
+  term: "Scroll"
+  note: "Use \"Scroll\" for the component/input; use \"Rolagem do scroll\" for the action/output."
+
+- en: "Solo buttons"
+  term: "Botões individuais"
+
+- en: "View / Share / Menu / Mute (buttons)"
+  term: "Botão Visão / Botão Compartilhar / Botão Menu / Botão Mudo"
+  note: "Include \"Botão\" for generic/ambiguous button names to avoid confusion with software menus."
+
+- en: "Left/Right Paddle"
+  term: "Botão Traseiro Esquerdo / Direito"
+
+- en: "Cross"
+  term: "Botão X"
+
+- en: "PS Button / Xbox Button"
+  term: "Botão PS / Botão Xbox"
+
+# --- Output Targets & Actions ---
+- en: "Drive cursor"
+  term: "Movimento do cursor"
+  note: "Use nominal form for Output Target labels."
+
+- en: "Press keys"
+  term: "Acionamento de teclas"
+  note: "Avoid \"Pressionamentos\"; use nominal form."
+
+- en: "Snap turns"
+  term: "Giros rápidos"
+
+- en: "Raw Joystick Data"
+  term: "Dados Brutos do Analógico"
+
+- en: "Raw stick to virtual device"
+  term: "Dados brutos do analógico para dispositivo virtual"
+  note: "Use \"dispositivo virtual\" (without definite article in labels) for \"virtual device\". Use \"controle virtual\" only for \"virtual controller\"."
+
+- en: "Aim with gyro"
+  term: "Mira com giroscópio"
+
+- en: "Input release"
+  term: "Liberação da entrada"
+
+- en: "Don't use this stick / Do not use motion"
+  term: "Analógico desativado / Sensores de movimento desativados"
+  note: "Preferred in state-based output panels."
+
+- en: "Restart DSX / Restart PC"
+  term: "Reiniciar DSX / Reiniciar PC"
+  note: "Omit definite article \"o\" in quick-action menu commands."
+
+# --- Replace vs. Override & Passthrough ---
+- en: "Replace"
+  term: "Substituir"
+  note: "Definitive replacement of one item by another."
+
+- en: "Override (action / command)"
+  term: "Sobrescrever"
+  note: "Direct commands and technical rules."
+
+- en: "Override (hardware priority)"
+  term: "Priorizar"
+  note: "When physical controller takes priority over virtual (e.g., \"Priorizar o Analógico Real\")."
+
+- en: "Override (in Passthrough)"
+  term: "Ignorar"
+  note: "Manual config stays saved but temporarily inactive."
+
+- en: "Overrides (noun plural)"
+  term: "Substituições"
+  note: "Saved override configurations."
+
+- en: "Passthrough"
+  term: "Passagem Direta"
+
+# --- LEDs & Lighting ---
+- en: "Turn LEDs on / off"
+  term: "Acender / Apagar"
+  note: "Use \"Acender / Apagar\" for actions and \"Aceso / Apagado\" for status on physical LEDs (avoid \"ligar/desligar\")."
