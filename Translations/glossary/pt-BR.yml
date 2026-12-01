@@ -121,3 +121,8 @@
 - en: "Turn LEDs on / off"
   term: "Acender / Apagar"
   note: "Use \"Acender / Apagar\" for actions and \"Aceso / Apagado\" for status on physical LEDs (avoid \"ligar/desligar\")."
+
+# --- System & Diagnostics ---
+- en: "Log / Logs"
+  term: "Registro / Registros"
+  note: "Always translate \"log/logs\" as \"registro/registros\" instead of keeping \"log\" in English."
