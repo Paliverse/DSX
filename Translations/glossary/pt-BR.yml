@@ -10,3 +10,45 @@
 - en: "Haptics"
   term: "Resposta tátil"
   note: "Not \"Hápticos\"."
+
+- en: "Haptic feedback"
+  term: "Resposta tátil"
+
+- en: "Audio haptics"
+  term: "Resposta tátil por áudio"
+
+- en: "Stick"
+  term: "Analógico"
+
+- en: "PS button"
+  term: "Botão PS"
+
+- en: "Xbox button"
+  term: "Botão Xbox"
+
+- en: "Cross"
+  term: "Xis"
+
+- en: "View"
+  term: "Exibir"
+
+- en: "Solo buttons"
+  term: "Botões individuais"
+
+- en: "Replace"
+  term: "Substituir"
+
+- en: "Overrides"
+  term: "Substituições"
+
+- en: "Passthrough"
+  term: "Passagem direta"
+
+- en: "Drive cursor"
+  term: "Mover o cursor"
+
+- en: "Snap turns"
+  term: "Giros instantâneos"
+
+- en: "Aim with gyro"
+  term: "Mirar com o giroscópio"
