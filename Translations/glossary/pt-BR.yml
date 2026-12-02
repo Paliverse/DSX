@@ -15,7 +15,7 @@
   term: "Resposta tátil"
 
 - en: "Audio haptics"
-  term: "Áudio háptico"
+  term: "Resposta tátil por áudio"
 
 - en: "Stick"
   term: "Analógico"
@@ -45,13 +45,10 @@
   term: "Passagem direta"
 
 - en: "Drive cursor"
-  term: "Movimento do cursor"
+  term: "Mover o cursor"
 
 - en: "Snap turns"
-  term: "Giros rápidos"
+  term: "Giros instantâneos"
 
 - en: "Aim with gyro"
-  term: "Mira com giroscópio"
-
-- en: "Input release"
-  term: "Liberação da entrada"
+  term: "Mirar com o giroscópio"
