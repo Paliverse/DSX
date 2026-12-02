@@ -72,6 +72,17 @@ To add or change a term, send a pull request that edits `glossary/<language>.yml
 
 `note` is optional: use it to say when the term applies or what to avoid. Once I merge a term, AI translation follows it for new and changed text. You can also fix existing strings to use the term in the same pull request, and add them to `verified/<language>.yml`.
 
+## Using an AI assistant
+
+An AI assistant can write a first draft. It can't confirm that a translation is right, so every rule on this page still applies:
+
+- Read every string it changed before you open the pull request. Only a fluent speaker can do this.
+- Add only the strings you checked to `verified/<language>.yml`. DSX treats them as confirmed by a native speaker.
+- Never let it rename a key. A find-and-replace across the file also changes keys that contain the word.
+- Check a term against Microsoft's and Sony's wording for your language before you replace it everywhere.
+- Keep each glossary entry to one English term, written as in `en-US.yml`, and one translation. Sentences, rules and several terms joined with slashes can't be matched.
+- Keep pull requests small, and say in the description what you checked.
+
 ## Checks on your pull request
 
 Every pull request runs the **Translations** check. It fails when:
@@ -84,7 +95,13 @@ Every pull request runs the **Translations** check. It fails when:
 
 Each problem shows on its line in the **Files changed** tab. Fix it and push again; the check runs again on its own.
 
-To run the check on your computer: `pip install pyyaml`, then `python .github/scripts/check_translations.py`.
+To run the check on your computer: `pip install pyyaml`, then `python .github/scripts/check_translations.py`. That run skips the last two rules. To check them too, as the pull request does, compare against a copy of `main`:
+
+```
+git fetch https://github.com/Paliverse/DSX.git main
+git worktree add ../dsx-main FETCH_HEAD
+python .github/scripts/check_translations.py Translations --base ../dsx-main/Translations
+```
 
 ## Questions
 
