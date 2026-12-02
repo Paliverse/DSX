@@ -6,3 +6,305 @@
 # - en: "English term"
 #   term: "Romanian term"
 #   note: "Optional: when to use it, or what to avoid"
+
+# --- Controller & Hardware ---
+
+- en: "Controller"
+  term: "Controler"
+  note: "Plural: \"controlere\". Do not use \"gamepad\" unless English says \"Gamepad\"."
+
+- en: "Gamepad"
+  term: "Gamepad"
+  note: "Definite: \"gamepadul\", \"gamepadului\" (no hyphen, DOOM3). Use only when English says \"Gamepad\"."
+
+- en: "Stick"
+  term: "Stick"
+  note: "Definite: \"stickul\", plural: \"stickuri\" (no hyphen, DOOM3). Not \"joystick\"."
+
+- en: "Trigger"
+  term: "Declanșator"
+  note: "For the hardware trigger (neuter noun, plural: \"declanșatoare\"). Not \"trăgaci\", and not the verb \"to trigger\" (\"a declanșa\")."
+
+- en: "Adaptive triggers"
+  term: "Declanșatoare adaptive"
+
+- en: "Trigger stop"
+  term: "Opritor declanșator"
+  note: "Plural: \"opritoare declanșator\". Not \"oprire declanșator\"."
+
+- en: "Impulse triggers"
+  term: "Declanșatoare cu impuls"
+
+- en: "Face buttons"
+  term: "Butoane de acțiune"
+
+- en: "Shoulder buttons"
+  term: "Butoane de umăr"
+  note: "Also used for \"Bumpers\" (\"Declanșatoare și butoane de umăr\")."
+
+- en: "Paddle"
+  term: "Padelă"
+  note: "For Xbox Elite paddles (\"Padelă stânga 1/2\", \"Padelă dreapta 1/2\")."
+
+- en: "D-pad"
+  term: "D-pad"
+
+- en: "Touchpad"
+  term: "Touchpad"
+  note: "Definite: \"touchpadul\", \"touchpadului\" (no hyphen, DOOM3)."
+
+- en: "Trackpad"
+  term: "Trackpad"
+  note: "Definite: \"trackpadul\", plural: \"trackpaduri\" (no hyphen, DOOM3)."
+
+- en: "Light bar"
+  term: "Bară luminoasă"
+  note: "Definite: \"bara luminoasă\"."
+
+- en: "Player indicator"
+  term: "Indicator de jucător"
+
+- en: "Mute button"
+  term: "Butonul Dezactivare sunet"
+
+- en: "Create button"
+  term: "Butonul Creare"
+
+- en: "Options button"
+  term: "Butonul Opțiuni"
+  note: "Do not leave \"Options\" untranslated."
+
+- en: "Gyro"
+  term: "Giroscop"
+  note: "Also for \"Gyroscope\"."
+
+- en: "Pitch"
+  term: "Tangaj"
+  note: "For motion/gyroscope axis only; not audio or MIDI pitch (\"tonalitate\" / \"înălțime\")."
+
+- en: "Roll"
+  term: "Ruliu"
+  note: "For motion/gyroscope axis only; not \"Roll in\"."
+
+- en: "Yaw"
+  term: "Girație"
+
+- en: "Headset"
+  term: "Căști cu microfon"
+  note: "Short form \"căști\" in compact labels like \"Căști (stereo)\", \"Difuzor + căști\", \"Volumul căștilor\"."
+
+# --- Audio, Haptics & Rumble ---
+
+- en: "Haptics"
+  term: "Haptică"
+  note: "For the noun only (\"haptica\", not \"haptice\"). The plural adjective \"haptice\" is correct (e.g. \"motoare haptice\")."
+
+- en: "Haptic feedback"
+  term: "Feedback haptic"
+  note: "Definite: \"feedbackul haptic\" (no hyphen, DOOM3)."
+
+- en: "Rumble"
+  term: "Vibrații"
+  note: "Singular \"vibrație\" for a single effect or motor."
+
+- en: "Rumble to haptics"
+  term: "Vibrații în haptică"
+
+- en: "Passthrough"
+  term: "Transmitere directă"
+  note: "Use consistently across rumble, haptics, adaptive triggers, LED, motion, and touchpad settings."
+
+- en: "System audio"
+  term: "Audio de sistem"
+
+- en: "Process audio"
+  term: "Audio de proces"
+
+- en: "Gain"
+  term: "Amplificare"
+  note: "For audio or signal gain only, not the verb \"gain\"."
+
+- en: "Latency"
+  term: "Latență"
+
+- en: "Dropouts"
+  term: "Întreruperi"
+  note: "Audio or haptic dropouts."
+
+- en: "Buffer"
+  term: "Memorie tampon"
+  note: "Use consistently instead of \"buffer\"."
+
+- en: "Packetizer"
+  term: "Pachetizator"
+  note: "Not \"împachetator\"."
+
+- en: "Packetizer prime"
+  term: "Preumplere pachetizator"
+  note: "Not \"preîncărcare\"."
+
+- en: "Resampler"
+  term: "Reeșantionator"
+  note: "Process: \"reeșantionare\"."
+
+- en: "Downmix"
+  term: "Downmix"
+
+- en: "Equalizer"
+  term: "Egalizator"
+  note: "Abbreviation: \"EQ\"."
+
+- en: "Sawtooth wave"
+  term: "Undă dinte de fierăstrău"
+  note: "Not \"Valul dinților de fierăstrău\"."
+
+# --- Input, Mapping & Activators ---
+
+- en: "Mapping"
+  term: "Mapare"
+  note: "Plural: \"mapări\"."
+
+- en: "Activator"
+  term: "Activator"
+  note: "Neuter noun; plural: \"activatoare\" (not \"activatori\")."
+
+- en: "Combo"
+  term: "Combinație"
+  note: "Plural: \"combinații\"."
+
+- en: "Deadzone"
+  term: "Zonă moartă"
+  note: "Plural: \"zone moarte\". Anti-deadzone: \"Anti-zonă moartă\"."
+
+- en: "Flick stick"
+  term: "Flick-stick"
+  note: "Single flick: \"flick\", plural: \"flickuri\" (no hyphen, DOOM3)."
+
+- en: "Polling rate"
+  term: "Rată de raportare"
+
+- en: "Toggle"
+  term: "Comutare"
+  note: "For the mapping mode; as a verb use \"Comutați\"."
+
+- en: "Roll in"
+  term: "Apăsare succesivă"
+  note: "Combo timing mode."
+
+- en: "Swipe"
+  term: "Glisare"
+  note: "Use \"spre stânga/dreapta\" consistently."
+
+- en: "Pinch"
+  term: "Ciupire"
+
+- en: "Shortcut"
+  term: "Comandă rapidă"
+  note: "Plural: \"comenzi rapide\"."
+
+- en: "Macro"
+  term: "Macrocomandă"
+
+- en: "Turbo"
+  term: "Turbo"
+
+- en: "Native mode"
+  term: "Mod Nativ"
+  note: "In prose: \"modul Nativ\"."
+
+- en: "Virtual controller"
+  term: "Controler virtual"
+
+- en: "Virtual device"
+  term: "Dispozitiv virtual"
+
+# --- Profiles, Presets & Library ---
+
+- en: "Profile"
+  term: "Profil"
+  note: "Plural: \"profiluri\" (not \"profile\")."
+
+- en: "Internal profile"
+  term: "Profil intern"
+
+- en: "Onboard profiles"
+  term: "Profiluri de pe controler"
+
+- en: "Preset"
+  term: "Presetare"
+  note: "Plural: \"presetări\"."
+
+- en: "Backup"
+  term: "Copie de rezervă"
+  note: "Plural: \"copii de rezervă\"."
+
+- en: "Rollback copy"
+  term: "Copie de revenire"
+  note: "Plural: \"copii de revenire\"."
+
+- en: "Restore"
+  term: "Restaurare"
+  note: "Verb: \"Restaurați\" (not \"Restabiliți\" for backups)."
+
+- en: "Reset"
+  term: "Resetare"
+  note: "Verb: \"Resetați\"."
+
+- en: "Skin"
+  term: "Skin"
+  note: "Definite: \"skinul\", plural: \"skinuri\" (no hyphen, DOOM3). Do not translate as \"aspect\"."
+
+- en: "Appearance"
+  term: "Aspect"
+
+- en: "Game art"
+  term: "Imagini pentru joc"
+
+- en: "Cover"
+  term: "Copertă"
+
+- en: "Header"
+  term: "Banner"
+  note: "Game library header image."
+
+- en: "Playtime"
+  term: "Timp de joc"
+  note: "Not \"timp de joacă\"."
+
+# --- System, Networking & UI ---
+
+- en: "Pairing"
+  term: "Asociere"
+
+- en: "Allow list"
+  term: "Listă de permisiuni"
+  note: "HidHide access mode."
+
+- en: "Block list"
+  term: "Listă de blocare"
+  note: "HidHide access mode."
+
+- en: "Log"
+  term: "Jurnal"
+  note: "Plural: \"jurnale\"."
+
+- en: "System tray"
+  term: "Bară de sistem"
+
+- en: "Taskbar"
+  term: "Bară de activități"
+
+- en: "Track"
+  term: "Piesă"
+  note: "For media controls (\"Piesa următoare\", \"Piesa anterioară\"), not \"traseu\"."
+
+- en: "OEM"
+  term: "OEM"
+  note: "Always uppercase (\"OEM 1\", \"OEM 102\"), not \"Oem\"."
+
+- en: "Push to talk"
+  term: "Apăsare pentru a vorbi"
+  note: "Also for \"push-to-talk\"."
+
+- en: "Type by voice"
+  term: "Tastare vocală"
